@@ -8,7 +8,7 @@
 
 ### **Resumen Ejecutivo: Más Allá de una Web, una Ventaja Competitiva**
 
-Diego, hemos construido una solución digital que redefine la interacción con sus pacientes y automatiza la complejidad de su gestión diaria. No es simplemente un sitio web, sino un **ecosistema de bienestar digital** diseñado para una única misión: posicionar su clínica como líder en atención y eficiencia.
+Hemos construido una solución digital que redefine la interacción con sus pacientes y automatiza la complejidad de su gestión diaria. No es simplemente un sitio web, sino un **ecosistema de bienestar digital** diseñado para una única misión: posicionar su clínica como líder en atención y eficiencia.
 
 Esta plataforma transformará su operación, permitiéndole:
 -   **Captar y Retener Pacientes:** A través de una experiencia online inolvidable y un portal de autoservicio que genera lealtad.
