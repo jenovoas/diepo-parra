@@ -6,7 +6,7 @@
         "code-review-graph",
         "serve"
       ],
-      "cwd": "/home/jnovoas/Proyectos/diepo-parra"
+      "cwd": "/home/jnovoas/proyectos/diepo-parra"
     }
   },
   "hooks": {

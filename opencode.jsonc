@@ -7,7 +7,7 @@
         "code-review-graph",
         "serve",
         "--repo",
-        "/home/jnovoas/Proyectos/diepo-parra"
+        "/home/jnovoas/proyectos/diepo-parra"
       ]
     }
   }
