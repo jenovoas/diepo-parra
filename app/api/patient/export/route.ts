@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import { generatePatientPDF, generatePatientJSON } from '@/lib/utils/data-export';
 import { createAuditLog, getIpAddress, getUserAgent } from '@/lib/utils/audit';
 import { prisma } from '@/lib/prisma';
+import { getErrorMessage } from '@/lib/utils/errors';
 
 export async function POST(request: Request) {
     try {
@@ -31,7 +32,7 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Patient not found' }, { status: 404 });
         }
 
-        const userRole = (session.user as any).role;
+        const userRole = session.user.role;
         if (patient.userId !== session.user.id && userRole !== 'ADMIN') {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }
@@ -75,10 +76,10 @@ export async function POST(request: Request) {
         }
 
         return NextResponse.json({ error: 'Invalid format' }, { status: 400 });
-    } catch (error: any) {
+    } catch (error) {
         console.error('[Export Error]', error);
         return NextResponse.json(
-            { error: error.message || 'Internal server error' },
+            { error: getErrorMessage(error) },
             { status: 500 }
         );
     }

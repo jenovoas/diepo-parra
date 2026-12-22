@@ -1,4 +1,5 @@
 import { getAppointmentsForUser } from '@/lib/appointments';
+import { prisma } from '@/lib/prisma';
 
 jest.mock('@/lib/prisma', () => ({
   prisma: {
@@ -25,8 +26,7 @@ describe('getAppointmentsForUser', () => {
   });
 
   it('devuelve [] si el paciente no existe', async () => {
-    const { prisma } = require('@/lib/prisma');
-    prisma.patient.findUnique.mockResolvedValueOnce(null);
+    jest.mocked(prisma.patient.findUnique).mockResolvedValueOnce(null);
     const session = { user: { id: 'u2', email: 'x@x.com', role: 'USER' } };
     const result = await getAppointmentsForUser(session);
     expect(result).toEqual([]);

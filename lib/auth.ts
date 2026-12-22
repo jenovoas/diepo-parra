@@ -8,7 +8,7 @@ import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
 import { compare } from "bcryptjs";
 
-export const authOptions: any = {
+const authConfig: NextAuthOptions & { trustHost: boolean } = {
     adapter: PrismaAdapter(prisma),
     session: {
         strategy: "jwt",
@@ -57,7 +57,7 @@ export const authOptions: any = {
     ],
     callbacks: {
         async signIn({ user, account, profile, email, credentials }) {
-            console.log('SignIn Attempt:', { email: user.email, role: (user as any).role });
+            console.log('SignIn Attempt:', { email: user.email, role: user.role });
             return true;
         },
         async session({ session, token }) {
@@ -79,3 +79,5 @@ export const authOptions: any = {
         }
     },
 };
+
+export const authOptions: NextAuthOptions = authConfig;

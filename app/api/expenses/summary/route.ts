@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { Prisma } from '@prisma/client';
 
 export async function GET(request: Request) {
     try {
@@ -11,7 +12,7 @@ export async function GET(request: Request) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        const userRole = (session.user as any).role;
+        const userRole = session.user.role;
         if (userRole !== 'ADMIN') {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }
@@ -20,11 +21,12 @@ export async function GET(request: Request) {
         const startDate = searchParams.get('startDate');
         const endDate = searchParams.get('endDate');
 
-        const where: any = {};
+        const where: Prisma.ExpenseWhereInput = {};
         if (startDate || endDate) {
-            where.paidAt = {};
-            if (startDate) where.paidAt.gte = new Date(startDate);
-            if (endDate) where.paidAt.lte = new Date(endDate);
+            const paidAtFilter: Prisma.DateTimeFilter = {};
+            if (startDate) paidAtFilter.gte = new Date(startDate);
+            if (endDate) paidAtFilter.lte = new Date(endDate);
+            where.paidAt = paidAtFilter;
         }
 
         // Total by category

@@ -16,14 +16,20 @@ jest.mock('next/server', () => ({
 
 // Mock Request and Response for this test file
 class MockRequest {
-  constructor(input, init) {
+  url: string | URL;
+  init?: RequestInit;
+
+  constructor(input: string | URL, init?: RequestInit) {
     this.url = input;
     this.init = init;
   }
 }
 
 class MockResponse {
-  constructor(body, init) {
+  body: string;
+  init?: ResponseInit;
+
+  constructor(body: string, init?: ResponseInit) {
     this.body = body;
     this.init = init;
   }
@@ -32,8 +38,8 @@ class MockResponse {
   }
 }
 
-global.Request = MockRequest;
-global.Response = MockResponse;
+global.Request = MockRequest as unknown as typeof Request;
+global.Response = MockResponse as unknown as typeof Response;
 
 describe('API /api/appointments', () => {
   it('debe rechazar sin sesión', async () => {

@@ -79,7 +79,7 @@ export function Navbar() {
                         </Link>
                     ))}
 
-                    {session && ['ADMIN', 'DOCTOR', 'ASSISTANT'].includes((session.user as any).role) && (
+                    {session && ['ADMIN', 'DOCTOR', 'ASSISTANT'].includes(session.user.role) && (
                         <Link
                             href="/dashboard"
                             className={cn(

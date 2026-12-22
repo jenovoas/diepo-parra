@@ -9,6 +9,12 @@ import { useSession } from "next-auth/react";
 // Simple Loading Spinner if not exists
 const Spinner = () => <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary"></div>;
 
+interface BookingDoctor {
+    id: string;
+    name: string | null;
+    image: string | null;
+}
+
 interface BookingModalProps {
     children: React.ReactNode;
     serviceId: string;
@@ -127,7 +133,7 @@ export function BookingModal({ children, serviceId, serviceName, duration }: Boo
 }
 
 // Separate wrapper to handle logic cleanly
-function BookingCalendarWrapper({ doctors, serviceName, booking }: any) {
+function BookingCalendarWrapper({ doctors, serviceName }: { doctors: BookingDoctor[]; serviceName: string; booking: boolean }) {
     const { data: session } = useSession();
     const router = useRouter();  // Next-intl router? or next/navigation
     const [patientId, setPatientId] = useState<string | null>(null);

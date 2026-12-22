@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { startOfDay, endOfDay } from "date-fns";
+import { Prisma } from '@prisma/client';
 
 export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
@@ -16,7 +17,7 @@ export async function GET(request: Request) {
         const start = startOfDay(queryDate);
         const end = endOfDay(queryDate);
 
-        const whereClause: any = {
+        const whereClause: Prisma.AppointmentWhereInput = {
             date: {
                 gte: start,
                 lte: end,

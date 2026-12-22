@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { DollarSign, Plus, Edit2, Trash2, Check, X } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { formatCLP } from "@/lib/utils/tax-calculator";
+import { getErrorMessage } from '@/lib/utils/errors';
 
 interface ServicePrice {
     id: string;
@@ -67,7 +68,7 @@ export function ServicePriceManager() {
 
         try {
             const method = editingId ? 'PUT' : 'POST';
-            const body: any = {
+            const body: Record<string, unknown> = {
                 ...formData,
                 basePrice,
                 durationMinutes: formData.durationMinutes ? parseInt(formData.durationMinutes) : null,
@@ -90,8 +91,8 @@ export function ServicePriceManager() {
 
             await loadPrices();
             resetForm();
-        } catch (error: any) {
-            alert(error.message);
+        } catch (error) {
+            alert(getErrorMessage(error, 'Error al guardar'));
         }
     };
 

@@ -38,7 +38,7 @@ export function decrypt(encryptedData: string): string {
  * @param fields - Array of field names to encrypt
  * @returns Object with encrypted fields
  */
-export function encryptFields<T extends Record<string, any>>(
+export function encryptFields<T extends Record<string, unknown>>(
     obj: T,
     fields: (keyof T)[]
 ): T {
@@ -57,7 +57,7 @@ export function encryptFields<T extends Record<string, any>>(
  * @param fields - Array of field names to decrypt
  * @returns Object with decrypted fields
  */
-export function decryptFields<T extends Record<string, any>>(
+export function decryptFields<T extends Record<string, unknown>>(
     obj: T,
     fields: (keyof T)[]
 ): T {
@@ -84,7 +84,7 @@ export function hash(data: string): string {
  * @param obj - Object that may contain sensitive data
  * @returns Object with sensitive fields redacted
  */
-export function redactSensitiveData<T extends Record<string, any>>(obj: T): Partial<T> {
+export function redactSensitiveData<T extends Record<string, unknown>>(obj: T): Partial<T> {
     const sensitiveFields = [
         'password',
         'passwordHash',
@@ -102,11 +102,11 @@ export function redactSensitiveData<T extends Record<string, any>>(obj: T): Part
         'allergies'
     ];
 
-    const redacted: any = { ...obj };
+    const redacted: Record<string, unknown> = { ...obj };
     Object.keys(redacted).forEach(key => {
         if (sensitiveFields.includes(key.toLowerCase())) {
             redacted[key] = '[REDACTED]';
         }
     });
-    return redacted;
+    return redacted as Partial<T>;
 }

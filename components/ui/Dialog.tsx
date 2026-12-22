@@ -50,13 +50,14 @@ export function DialogTrigger({ asChild, children, onClick, className }: DialogT
         context?.setOpen(true);
     };
 
-    if (asChild && React.isValidElement(children)) {
-        return React.cloneElement(children as React.ReactElement<any>, {
+    if (asChild && React.isValidElement<{ onClick?: (e: React.MouseEvent) => void; className?: string }>(children)) {
+        const childProps = children.props;
+        return React.cloneElement(children, {
             onClick: (e: React.MouseEvent) => {
-                (children.props as any).onClick?.(e);
+                childProps.onClick?.(e);
                 handleClick(e);
             },
-            className: cn(className, (children.props as any).className)
+            className: cn(className, childProps.className)
         });
     }
 

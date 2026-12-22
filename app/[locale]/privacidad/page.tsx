@@ -19,7 +19,7 @@ export default function PrivacyPolicyPage() {
                     <section>
                         <h2 className="text-2xl font-bold text-primary mt-8 mb-4">1. Introducción</h2>
                         <p>
-                            Diego Parra Kinesiología (en adelante, "nosotros" o "el Prestador") se compromete a proteger
+                            Diego Parra Kinesiología (en adelante, &quot;nosotros&quot; o &quot;el Prestador&quot;) se compromete a proteger
                             la privacidad y seguridad de los datos personales de nuestros pacientes y usuarios, en cumplimiento
                             con la <strong>Ley N° 19.628 sobre Protección de la Vida Privada</strong> y la
                             <strong> Ley N° 20.584 sobre Derechos y Deberes de los Pacientes</strong> de Chile.

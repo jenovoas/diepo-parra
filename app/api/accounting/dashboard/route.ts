@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { getInvoiceStats } from '@/lib/services/invoice-service';
+import { Prisma } from '@prisma/client';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,7 +15,7 @@ export async function GET(request: Request) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        const userRole = (session.user as any).role;
+        const userRole = session.user.role;
         if (userRole !== 'ADMIN') {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }
@@ -30,11 +31,12 @@ export async function GET(request: Request) {
         const invoiceStats = await getInvoiceStats(start, end);
 
         // Get expense stats
-        const expenseWhere: any = {};
+        const expenseWhere: Prisma.ExpenseWhereInput = {};
         if (start || end) {
-            expenseWhere.paidAt = {};
-            if (start) expenseWhere.paidAt.gte = start;
-            if (end) expenseWhere.paidAt.lte = end;
+            const paidAtFilter: Prisma.DateTimeFilter = {};
+            if (start) paidAtFilter.gte = start;
+            if (end) paidAtFilter.lte = end;
+            expenseWhere.paidAt = paidAtFilter;
         }
 
         const expenseStats = await prisma.expense.aggregate({

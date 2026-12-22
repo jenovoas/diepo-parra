@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { Prisma } from '@prisma/client';
 
 // GET - List patient's invoices
 export async function GET(request: Request) {
@@ -24,7 +25,7 @@ export async function GET(request: Request) {
             return NextResponse.json({ error: 'Patient not found' }, { status: 404 });
         }
 
-        const where: any = { patientId: patient.id };
+        const where: Prisma.InvoiceWhereInput = { patientId: patient.id };
         if (status) where.paymentStatus = status;
 
         const invoices = await prisma.invoice.findMany({

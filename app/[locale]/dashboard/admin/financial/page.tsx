@@ -16,7 +16,7 @@ export default async function FinancialDashboardPage() {
         redirect('/auth/signin');
     }
 
-    const userRole = (session.user as any).role;
+    const userRole = session.user.role;
     if (userRole !== 'ADMIN') {
         redirect('/dashboard');
     }

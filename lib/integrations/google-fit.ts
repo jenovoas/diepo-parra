@@ -1,5 +1,6 @@
 import { google } from 'googleapis';
-import { OAuth2Client } from 'google-auth-library';
+import { OAuth2Client, type Credentials } from 'google-auth-library';
+import type { HealthDeviceConnection } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { encrypt, decrypt } from '@/lib/utils/encryption';
 
@@ -7,6 +8,36 @@ import { encrypt, decrypt } from '@/lib/utils/encryption';
  * Google Fit Integration
  * Docs: https://developers.google.com/fit/rest/v1/get-started
  */
+
+interface GoogleFitValue {
+    intVal?: number;
+    fpVal?: number;
+}
+
+interface GoogleFitPoint {
+    value?: GoogleFitValue[];
+    startTimeNanos?: string;
+    endTimeNanos?: string;
+}
+
+interface GoogleFitDataset {
+    point?: GoogleFitPoint[];
+}
+
+interface GoogleFitBucket {
+    dataset?: GoogleFitDataset[];
+}
+
+interface GoogleFitAggregateResponse {
+    bucket?: GoogleFitBucket[];
+}
+
+interface HealthMetricInput {
+    type: string;
+    value: number;
+    unit: string;
+    recordedAt: Date;
+}
 
 const SCOPES = [
     'https://www.googleapis.com/auth/fitness.activity.read',
@@ -49,7 +80,7 @@ export class GoogleFitClient {
     /**
      * Save connection to database
      */
-    async saveConnection(patientId: string, tokens: any) {
+    async saveConnection(patientId: string, tokens: Credentials) {
         const encryptedAccessToken = encrypt(tokens.access_token || '');
         const encryptedRefreshToken = encrypt(tokens.refresh_token || '');
 
@@ -94,7 +125,7 @@ export class GoogleFitClient {
     /**
      * Refresh access token if expired
      */
-    async refreshAccessToken(connection: any) {
+    async refreshAccessToken(connection: HealthDeviceConnection) {
         const refreshToken = decrypt(connection.refreshToken || '');
         this.oauth2Client.setCredentials({ refresh_token: refreshToken });
 
@@ -154,7 +185,7 @@ export class GoogleFitClient {
                 startTimeMillis: startDate.getTime().toString(),
                 endTimeMillis: endDate.getTime().toString(),
             },
-        } as any);
+        });
 
         return this.parseStepsData(response.data);
     }
@@ -178,7 +209,7 @@ export class GoogleFitClient {
                 startTimeMillis: startDate.getTime().toString(),
                 endTimeMillis: endDate.getTime().toString(),
             },
-        } as any);
+        });
 
         return this.parseHeartRateData(response.data);
     }
@@ -260,18 +291,19 @@ export class GoogleFitClient {
     }
 
     // Helper parsers
-    private parseStepsData(data: any) {
-        const metrics: any[] = [];
-        data.bucket?.forEach((bucket: any) => {
-            bucket.dataset?.forEach((dataset: any) => {
-                dataset.point?.forEach((point: any) => {
+    private parseStepsData(data: unknown) {
+        const aggregate = data as GoogleFitAggregateResponse;
+        const metrics: HealthMetricInput[] = [];
+        aggregate.bucket?.forEach((bucket) => {
+            bucket.dataset?.forEach((dataset) => {
+                dataset.point?.forEach((point) => {
                     const value = point.value?.[0]?.intVal || 0;
                     if (value > 0) {
                         metrics.push({
                             type: 'STEPS',
                             value,
                             unit: 'pasos',
-                            recordedAt: new Date(parseInt(point.startTimeNanos) / 1000000),
+                            recordedAt: new Date(parseInt(point.startTimeNanos || '0') / 1000000),
                         });
                     }
                 });
@@ -280,18 +312,19 @@ export class GoogleFitClient {
         return metrics;
     }
 
-    private parseHeartRateData(data: any) {
-        const metrics: any[] = [];
-        data.bucket?.forEach((bucket: any) => {
-            bucket.dataset?.forEach((dataset: any) => {
-                dataset.point?.forEach((point: any) => {
+    private parseHeartRateData(data: unknown) {
+        const aggregate = data as GoogleFitAggregateResponse;
+        const metrics: HealthMetricInput[] = [];
+        aggregate.bucket?.forEach((bucket) => {
+            bucket.dataset?.forEach((dataset) => {
+                dataset.point?.forEach((point) => {
                     const value = point.value?.[0]?.fpVal || 0;
                     if (value > 0) {
                         metrics.push({
                             type: 'HEART_RATE',
                             value: Math.round(value),
                             unit: 'bpm',
-                            recordedAt: new Date(parseInt(point.startTimeNanos) / 1000000),
+                            recordedAt: new Date(parseInt(point.startTimeNanos || '0') / 1000000),
                         });
                     }
                 });
@@ -300,13 +333,14 @@ export class GoogleFitClient {
         return metrics;
     }
 
-    private parseSleepData(data: any) {
-        const metrics: any[] = [];
-        data.bucket?.forEach((bucket: any) => {
-            bucket.dataset?.forEach((dataset: any) => {
-                dataset.point?.forEach((point: any) => {
-                    const startTime = parseInt(point.startTimeNanos) / 1000000;
-                    const endTime = parseInt(point.endTimeNanos) / 1000000;
+    private parseSleepData(data: unknown) {
+        const aggregate = data as GoogleFitAggregateResponse;
+        const metrics: HealthMetricInput[] = [];
+        aggregate.bucket?.forEach((bucket) => {
+            bucket.dataset?.forEach((dataset) => {
+                dataset.point?.forEach((point) => {
+                    const startTime = parseInt(point.startTimeNanos || '0') / 1000000;
+                    const endTime = parseInt(point.endTimeNanos || '0') / 1000000;
                     const hours = (endTime - startTime) / (1000 * 60 * 60);
 
                     if (hours > 0) {

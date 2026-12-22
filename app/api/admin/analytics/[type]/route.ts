@@ -12,7 +12,7 @@ export async function GET(
     // 🔒 SECURITY FIX: Add authentication check
     const session = await getServerSession(authOptions);
 
-    if (!session || (session.user as any).role !== 'ADMIN') {
+    if (!session || session.user.role !== 'ADMIN') {
         return NextResponse.json(
             { error: "Unauthorized - Admin access required" },
             { status: 401 }

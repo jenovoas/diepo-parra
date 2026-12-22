@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { createInvoice, listInvoices, getInvoice } from '@/lib/services/invoice-service';
 import { createAuditLog, getIpAddress, getUserAgent } from '@/lib/utils/audit';
+import { getErrorMessage } from '@/lib/utils/errors';
 
 // GET - List invoices
 export async function GET(request: Request) {
@@ -19,7 +20,7 @@ export async function GET(request: Request) {
         const startDate = searchParams.get('startDate');
         const endDate = searchParams.get('endDate');
 
-        const filters: any = {};
+        const filters: { patientId?: string; paymentStatus?: string; startDate?: Date; endDate?: Date } = {};
         if (patientId) filters.patientId = patientId;
         if (paymentStatus) filters.paymentStatus = paymentStatus;
         if (startDate) filters.startDate = new Date(startDate);
@@ -44,7 +45,7 @@ export async function POST(request: Request) {
         }
 
         // Only admins can create invoices
-        const userRole = (session.user as any).role;
+        const userRole = session.user.role;
         if (userRole !== 'ADMIN') {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }
@@ -86,10 +87,10 @@ export async function POST(request: Request) {
         });
 
         return NextResponse.json(invoice, { status: 201 });
-    } catch (error: any) {
+    } catch (error) {
         console.error('[Create Invoice Error]', error);
         return NextResponse.json(
-            { error: error.message || 'Internal server error' },
+            { error: getErrorMessage(error) },
             { status: 500 }
         );
     }

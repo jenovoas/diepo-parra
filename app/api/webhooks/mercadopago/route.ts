@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 import { createInvoice } from '@/lib/services/invoice-service';
 import { createAuditLog } from '@/lib/utils/audit';
+import { getErrorMessage } from '@/lib/utils/errors';
 
 /**
  * MercadoPago Webhook Handler
@@ -156,10 +157,10 @@ export async function POST(request: Request) {
             invoice: invoice.invoiceNumber,
         });
 
-    } catch (error: any) {
+    } catch (error) {
         console.error('[MercadoPago Webhook Error]', error);
         return NextResponse.json(
-            { error: error.message || 'Internal server error' },
+            { error: getErrorMessage(error) },
             { status: 500 }
         );
     }

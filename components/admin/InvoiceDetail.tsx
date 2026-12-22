@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { X, Download, Mail, DollarSign, FileText, User, Calendar, CreditCard } from "lucide-react";
 import { formatCLP } from "@/lib/utils/tax-calculator";
 import { cn } from "@/lib/utils/cn";
+import { getErrorMessage } from '@/lib/utils/errors';
 
 interface InvoiceDetailProps {
     invoiceId: string;
@@ -97,8 +98,8 @@ export function InvoiceDetail({ invoiceId, onClose, onPaymentAdded }: InvoiceDet
             await loadInvoice();
             setShowPaymentForm(false);
             onPaymentAdded?.();
-        } catch (error: any) {
-            alert(error.message);
+        } catch (error) {
+            alert(getErrorMessage(error, 'Error al guardar'));
         }
     };
 

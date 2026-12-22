@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { FileText, Plus, DollarSign, Calendar, User, X, Check } from "lucide-react";
 import { formatCLP, calculateInvoiceTotals } from "@/lib/utils/tax-calculator";
 import { cn } from "@/lib/utils/cn";
+import { getErrorMessage } from '@/lib/utils/errors';
 
 interface ServicePrice {
     id: string;
@@ -58,7 +59,7 @@ export function InvoiceForm({ onSuccess }: { onSuccess?: () => void }) {
         setItems(items.filter((_, i) => i !== index));
     };
 
-    const updateItem = (index: number, field: keyof InvoiceItem, value: any) => {
+    const updateItem = (index: number, field: keyof InvoiceItem, value: InvoiceItem[keyof InvoiceItem]) => {
         const newItems = [...items];
         newItems[index] = { ...newItems[index], [field]: value };
         setItems(newItems);
@@ -97,8 +98,8 @@ export function InvoiceForm({ onSuccess }: { onSuccess?: () => void }) {
 
             alert('Factura creada exitosamente');
             if (onSuccess) onSuccess();
-        } catch (error: any) {
-            alert(error.message);
+        } catch (error) {
+            alert(getErrorMessage(error, 'Error al guardar'));
         } finally {
             setLoading(false);
         }

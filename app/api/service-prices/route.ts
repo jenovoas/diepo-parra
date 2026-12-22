@@ -4,6 +4,8 @@ import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { calculateServicePrice } from '@/lib/utils/tax-calculator';
 import { createAuditLog, getIpAddress, getUserAgent } from '@/lib/utils/audit';
+import { getErrorCode } from '@/lib/utils/errors';
+import { Prisma } from '@prisma/client';
 
 // GET - List all service prices
 export async function GET(request: Request) {
@@ -18,7 +20,7 @@ export async function GET(request: Request) {
         const activeOnly = searchParams.get('activeOnly') === 'true';
         const category = searchParams.get('category');
 
-        const where: any = {};
+        const where: Prisma.ServicePriceWhereInput = {};
         if (activeOnly) where.isActive = true;
         if (category) where.category = category;
 
@@ -47,7 +49,7 @@ export async function POST(request: Request) {
         }
 
         // Only admins can create prices
-        const userRole = (session.user as any).role;
+        const userRole = session.user.role;
         if (userRole !== 'ADMIN') {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }
@@ -91,10 +93,10 @@ export async function POST(request: Request) {
         });
 
         return NextResponse.json(servicePrice, { status: 201 });
-    } catch (error: any) {
+    } catch (error) {
         console.error('[Create Price Error]', error);
 
-        if (error.code === 'P2002') {
+        if (getErrorCode(error) === 'P2002') {
             return NextResponse.json(
                 { error: 'A service with this name already exists' },
                 { status: 409 }
@@ -114,7 +116,7 @@ export async function PUT(request: Request) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        const userRole = (session.user as any).role;
+        const userRole = session.user.role;
         if (userRole !== 'ADMIN') {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }
@@ -127,7 +129,7 @@ export async function PUT(request: Request) {
         }
 
         // Recalculate tax if basePrice changed
-        const updateData: any = {
+        const updateData: Prisma.ServicePriceUpdateInput = {
             name,
             description,
             category,
@@ -160,10 +162,10 @@ export async function PUT(request: Request) {
         });
 
         return NextResponse.json(servicePrice);
-    } catch (error: any) {
+    } catch (error) {
         console.error('[Update Price Error]', error);
 
-        if (error.code === 'P2025') {
+        if (getErrorCode(error) === 'P2025') {
             return NextResponse.json({ error: 'Service price not found' }, { status: 404 });
         }
 
@@ -180,7 +182,7 @@ export async function DELETE(request: Request) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        const userRole = (session.user as any).role;
+        const userRole = session.user.role;
         if (userRole !== 'ADMIN') {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }
@@ -210,10 +212,10 @@ export async function DELETE(request: Request) {
         });
 
         return NextResponse.json({ success: true });
-    } catch (error: any) {
+    } catch (error) {
         console.error('[Delete Price Error]', error);
 
-        if (error.code === 'P2025') {
+        if (getErrorCode(error) === 'P2025') {
             return NextResponse.json({ error: 'Service price not found' }, { status: 404 });
         }
 

@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import { softDeletePatient, restorePatient } from '@/lib/utils/soft-delete';
 import { getIpAddress, getUserAgent } from '@/lib/utils/audit';
 import { prisma } from '@/lib/prisma';
+import { getErrorMessage } from '@/lib/utils/errors';
 
 export async function POST(request: Request) {
     try {
@@ -14,7 +15,7 @@ export async function POST(request: Request) {
         }
 
         // Only admins can delete patients
-        const userRole = (session.user as any).role;
+        const userRole = session.user.role;
         if (userRole !== 'ADMIN') {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }
@@ -33,10 +34,10 @@ export async function POST(request: Request) {
         });
 
         return NextResponse.json(result);
-    } catch (error: any) {
+    } catch (error) {
         console.error('[Soft Delete Error]', error);
         return NextResponse.json(
-            { error: error.message || 'Internal server error' },
+            { error: getErrorMessage(error) },
             { status: 500 }
         );
     }
@@ -51,7 +52,7 @@ export async function PUT(request: Request) {
         }
 
         // Only admins can restore patients
-        const userRole = (session.user as any).role;
+        const userRole = session.user.role;
         if (userRole !== 'ADMIN') {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }
@@ -70,10 +71,10 @@ export async function PUT(request: Request) {
         });
 
         return NextResponse.json(result);
-    } catch (error: any) {
+    } catch (error) {
         console.error('[Restore Error]', error);
         return NextResponse.json(
-            { error: error.message || 'Internal server error' },
+            { error: getErrorMessage(error) },
             { status: 500 }
         );
     }
@@ -88,7 +89,7 @@ export async function GET(request: Request) {
         }
 
         // Only admins can view deleted patients
-        const userRole = (session.user as any).role;
+        const userRole = session.user.role;
         if (userRole !== 'ADMIN') {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }
@@ -112,10 +113,10 @@ export async function GET(request: Request) {
         });
 
         return NextResponse.json(deletedPatients);
-    } catch (error: any) {
+    } catch (error) {
         console.error('[Get Deleted Patients Error]', error);
         return NextResponse.json(
-            { error: error.message || 'Internal server error' },
+            { error: getErrorMessage(error) },
             { status: 500 }
         );
     }
