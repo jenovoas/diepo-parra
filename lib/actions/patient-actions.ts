@@ -1,6 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import { generateTemporaryPassword } from "@/lib/security/passwords";
 import { hash } from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -28,8 +29,11 @@ export async function createPatient(formData: FormData) {
     });
 
     if (!user) {
-        // Create new user
-        const passwordHash = await hash("Paciente123!", 12);
+        // Create the account with a random one-off password that is never
+        // stored in plaintext, logged, or returned. The patient must set their
+        // own password through a secure reset process before first login.
+        const temporaryPassword = generateTemporaryPassword();
+        const passwordHash = await hash(temporaryPassword, 12);
         user = await prisma.user.create({
             data: {
                 email,
