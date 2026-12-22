@@ -1,5 +1,10 @@
 import '@testing-library/jest-dom';
 
+if (!process.env.NEXTAUTH_SECRET) {
+  // Dummy value for the test environment only, never a real secret.
+  process.env.NEXTAUTH_SECRET = 'test-dummy-nextauth-secret';
+}
+
 import { TextEncoder, TextDecoder } from 'util';
 
 global.TextEncoder = TextEncoder as unknown as typeof globalThis.TextEncoder;
