@@ -37,7 +37,9 @@ jobs:
         run: npm run lint
 
       - name: Build
+        if: ${{ !cancelled() }}
         run: npm run build
 
       - name: Tests (Jest)
+        if: ${{ !cancelled() }}
         run: npx jest --ci
