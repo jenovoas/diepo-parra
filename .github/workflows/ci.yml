@@ -12,8 +12,7 @@ permissions:
 jobs:
   ci:
     name: Lint, build y tests
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, luna]
+    runs-on: ubuntu-latest
     env:
       DATABASE_URL: "file:./dev.db"
       NEXTAUTH_URL: "http://localhost:3000"
