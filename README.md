@@ -64,9 +64,20 @@ Crear archivo `.env.local`:
 DATABASE_URL="postgresql://usuario:contraseña@localhost:5432/diepo_parra"
 NEXT_PUBLIC_API_URL="http://localhost:3000/api"
 NEXTAUTH_SECRET="genera-un-secreto-aleatorio-largo"
+SEED_DEFAULT_PASSWORD="define-una-contrasena-local-segura"
 ```
 
 `NEXTAUTH_SECRET` es obligatorio: la aplicación falla cerrada al iniciar si no está definido. Genera uno con `openssl rand -base64 32` y nunca lo subas al repositorio.
+
+`SEED_DEFAULT_PASSWORD` es obligatorio para ejecutar `prisma db seed`: no existe una contraseña por defecto en el código y el seed falla con un mensaje claro si la variable no está definida. Usa un valor local seguro y no lo compartas ni lo subas al repositorio.
+
+### Seed de base de datos
+
+```bash
+SEED_DEFAULT_PASSWORD="tu-contrasena-local-segura" npx prisma db seed
+```
+
+El seed crea usuarios de ejemplo (admin, médico, asistente y pacientes) con el hash bcrypt de esa contraseña y no imprime la contraseña en los logs. Los pacientes creados desde la ficha administrativa reciben una contraseña temporal aleatoria que nunca se guarda en claro ni se devuelve; deben restablecer su contraseña por un canal seguro antes de iniciar sesión.
 
 ---
 

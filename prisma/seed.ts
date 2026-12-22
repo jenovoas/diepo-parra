@@ -1,10 +1,14 @@
 import { PrismaClient } from '@prisma/client'
 import { hash } from 'bcryptjs'
+import { getSeedPassword } from '../lib/security/passwords'
 
 const prisma = new PrismaClient()
 
 async function main() {
-    const passwordHash = await hash('Admin123!', 12)
+    // Require an explicit password from the environment; never fall back to a
+    // hardcoded credential. Passwords are hashed and never printed.
+    const seedPassword = getSeedPassword()
+    const passwordHash = await hash(seedPassword, 12)
 
     // 1. Create Roles & Specific Users
     const roles = [

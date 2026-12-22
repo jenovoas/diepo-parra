@@ -42,3 +42,4 @@ yarn-error.log*
 
 # Force include database for demo
 !prisma/dev.db
+!.env.example
