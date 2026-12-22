@@ -5,9 +5,29 @@ import { Button } from "@/components/ui/Button";
 import { Download, FileSpreadsheet, Calendar } from "lucide-react";
 import { formatCLP } from "@/lib/utils/tax-calculator";
 
+interface IVAReportData {
+    summary: {
+        debitoFiscal: number;
+        creditoFiscal: number;
+        ivaNeto: number;
+        status: string;
+    };
+    sales: {
+        count: number;
+        neto: number;
+        iva: number;
+        total: number;
+    };
+    purchases: {
+        count: number;
+        total: number;
+        iva: number;
+    };
+}
+
 export function IVAReport() {
     const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
-    const [report, setReport] = useState<any>(null);
+    const [report, setReport] = useState<IVAReportData | null>(null);
     const [loading, setLoading] = useState(false);
 
     const loadReport = async () => {

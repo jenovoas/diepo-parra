@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Receipt, Plus, Edit2, Trash2, Check, X, TrendingDown } from "lucide-react";
 import { formatCLP } from "@/lib/utils/tax-calculator";
 import { cn } from "@/lib/utils/cn";
+import { getErrorMessage } from '@/lib/utils/errors';
 
 interface Expense {
     id: string;
@@ -79,7 +80,7 @@ export function ExpenseManager() {
 
         try {
             const method = editingId ? 'PUT' : 'POST';
-            const body: any = {
+            const body: Record<string, unknown> = {
                 ...formData,
                 amount: parseFloat(formData.amount),
             };
@@ -101,8 +102,8 @@ export function ExpenseManager() {
 
             await loadExpenses();
             resetForm();
-        } catch (error: any) {
-            alert(error.message);
+        } catch (error) {
+            alert(getErrorMessage(error, 'Error al guardar'));
         }
     };
 

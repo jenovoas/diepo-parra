@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import { GoogleFitClient } from '@/lib/integrations/google-fit';
 import { prisma } from '@/lib/prisma';
 import { createAuditLog, getIpAddress, getUserAgent } from '@/lib/utils/audit';
+import { getErrorMessage } from '@/lib/utils/errors';
 
 export async function POST(request: Request) {
     try {
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
         }
 
         // Check permissions
-        const userRole = (session.user as any).role;
+        const userRole = session.user.role;
         if (patient.userId !== session.user.id && userRole !== 'ADMIN') {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }
@@ -58,10 +59,10 @@ export async function POST(request: Request) {
         });
 
         return NextResponse.json(result);
-    } catch (error: any) {
+    } catch (error) {
         console.error('[Sync Metrics Error]', error);
         return NextResponse.json(
-            { error: error.message || 'Internal server error' },
+            { error: getErrorMessage(error) },
             { status: 500 }
         );
     }

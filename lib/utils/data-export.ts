@@ -2,12 +2,46 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { prisma } from '@/lib/prisma';
 import { decrypt } from './encryption';
+import { Prisma } from '@prisma/client';
 
 /**
  * PDF Export Utility
  * Generates comprehensive PDF of patient medical record
  * Complies with Ley 19.628 (Derecho de Portabilidad)
  */
+
+type PatientPdfRecord = Prisma.PatientGetPayload<{
+    include: {
+        user: true;
+        appointments: true;
+        medications: true;
+        treatments: true;
+        healthMetrics: true;
+    };
+}>;
+
+type PatientJsonRecord = Prisma.PatientGetPayload<{
+    include: {
+        user: { select: { email: true; name: true } };
+        appointments: true;
+        medications: true;
+        treatments: true;
+        healthMetrics: true;
+        deviceConnections: {
+            select: {
+                provider: true;
+                lastSync: true;
+                isActive: true;
+            };
+        };
+    };
+}>;
+
+type PdfWithAutoTable = jsPDF & {
+    lastAutoTable?: {
+        finalY: number;
+    };
+};
 
 export interface PatientExportData {
     includeAppointments?: boolean;
@@ -37,7 +71,7 @@ export async function generatePatientPDF(patientId: string, options: PatientExpo
             treatments: includeTreatments,
             healthMetrics: includeMetrics,
         },
-    })) as any;
+    })) as unknown as PatientPdfRecord | null;
 
     if (!patient) {
         throw new Error('Patient not found');
@@ -92,7 +126,7 @@ export async function generatePatientPDF(patientId: string, options: PatientExpo
         },
     });
 
-    yPosition = (doc as any).lastAutoTable.finalY + 10;
+    yPosition = ((doc as PdfWithAutoTable).lastAutoTable?.finalY ?? yPosition) + 10;
 
     // Medical History Section
     if (patient.condition || patient.anamnesis || patient.diagnosis) {
@@ -159,7 +193,7 @@ export async function generatePatientPDF(patientId: string, options: PatientExpo
             },
         });
 
-        yPosition = (doc as any).lastAutoTable.finalY + 10;
+        yPosition = ((doc as PdfWithAutoTable).lastAutoTable?.finalY ?? yPosition) + 10;
     }
 
     // Medications Section
@@ -171,7 +205,7 @@ export async function generatePatientPDF(patientId: string, options: PatientExpo
         doc.text('MEDICAMENTOS', 14, yPosition);
         yPosition += 8;
 
-        const medicationData = patient.medications.map((med: any) => [
+        const medicationData = patient.medications.map((med) => [
             med.name,
             med.dosage || 'N/A',
             med.frequency || 'N/A',
@@ -188,7 +222,7 @@ export async function generatePatientPDF(patientId: string, options: PatientExpo
             styles: { fontSize: 9 },
         });
 
-        yPosition = (doc as any).lastAutoTable.finalY + 10;
+        yPosition = ((doc as PdfWithAutoTable).lastAutoTable?.finalY ?? yPosition) + 10;
     }
 
     // Treatments Section
@@ -200,7 +234,7 @@ export async function generatePatientPDF(patientId: string, options: PatientExpo
         doc.text('TRATAMIENTOS', 14, yPosition);
         yPosition += 8;
 
-        const treatmentData = patient.treatments.map((treatment: any) => [
+        const treatmentData = patient.treatments.map((treatment) => [
             treatment.type.replace(/_/g, ' '),
             treatment.provider || 'N/A',
             treatment.frequency || 'N/A',
@@ -217,7 +251,7 @@ export async function generatePatientPDF(patientId: string, options: PatientExpo
             styles: { fontSize: 9 },
         });
 
-        yPosition = (doc as any).lastAutoTable.finalY + 10;
+        yPosition = ((doc as PdfWithAutoTable).lastAutoTable?.finalY ?? yPosition) + 10;
     }
 
     // Health Metrics Summary
@@ -231,7 +265,7 @@ export async function generatePatientPDF(patientId: string, options: PatientExpo
 
         const metricsData = patient.healthMetrics
             .slice(0, 10)
-            .map((metric: any) => [
+            .map((metric) => [
                 metric.type.replace(/_/g, ' '),
                 `${metric.value} ${metric.unit}`,
                 metric.source.replace(/_/g, ' '),
@@ -247,7 +281,7 @@ export async function generatePatientPDF(patientId: string, options: PatientExpo
             styles: { fontSize: 9 },
         });
 
-        yPosition = (doc as any).lastAutoTable.finalY + 10;
+        yPosition = ((doc as PdfWithAutoTable).lastAutoTable?.finalY ?? yPosition) + 10;
     }
 
     // Footer
@@ -330,7 +364,7 @@ export async function generatePatientJSON(patientId: string) {
                 },
             },
         },
-    })) as any;
+    })) as unknown as PatientJsonRecord | null;
 
     if (!patient) {
         throw new Error('Patient not found');

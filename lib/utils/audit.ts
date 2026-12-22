@@ -14,7 +14,7 @@ interface AuditLogParams {
     resource: AuditResource;
     resourceId?: string;
     patientId?: string;
-    details?: Record<string, any>;
+    details?: Record<string, unknown>;
     ipAddress?: string;
     userAgent?: string;
 }

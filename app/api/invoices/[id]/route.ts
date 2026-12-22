@@ -22,7 +22,7 @@ export async function GET(
         }
 
         // Check access
-        const userRole = (session.user as any).role;
+        const userRole = session.user.role;
         if (userRole !== 'ADMIN' && invoice.patient?.userId !== session.user.id) {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }

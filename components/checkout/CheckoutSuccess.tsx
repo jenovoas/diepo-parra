@@ -60,7 +60,7 @@ export function CheckoutSuccess() {
                     // Invoice might not be created yet, show success message anyway
                     setError('Tu pago fue procesado exitosamente. Recibirás tu factura por email en breve.');
                 }
-            } catch (err: any) {
+            } catch (err) {
                 console.error('Error fetching invoice:', err);
                 setError('Tu pago fue procesado exitosamente. Recibirás tu factura por email.');
             } finally {

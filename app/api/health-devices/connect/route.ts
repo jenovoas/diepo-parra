@@ -25,7 +25,7 @@ export async function POST(request: Request) {
         }
 
         // Check if user owns this patient record or is admin
-        const userRole = (session.user as any).role;
+        const userRole = session.user.role;
         if (patient.userId !== session.user.id && userRole !== 'ADMIN') {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }
@@ -78,7 +78,7 @@ export async function DELETE(request: Request) {
         }
 
         // Check permissions
-        const userRole = (session.user as any).role;
+        const userRole = session.user.role;
         if (connection.patient.userId !== session.user.id && userRole !== 'ADMIN') {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }

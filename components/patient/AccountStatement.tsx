@@ -15,6 +15,15 @@ interface AccountData {
     } | null;
 }
 
+interface StatementInvoice {
+    total: number;
+    paidAmount: number;
+    payments: Array<{
+        amount: number;
+        paidAt: string | Date;
+    }>;
+}
+
 export function AccountStatement() {
     const [data, setData] = useState<AccountData | null>(null);
     const [loading, setLoading] = useState(true);
@@ -26,15 +35,15 @@ export function AccountStatement() {
     const loadAccountData = async () => {
         try {
             const res = await fetch('/api/patient/invoices');
-            const invoices = await res.json();
+            const invoices: StatementInvoice[] = await res.json();
 
-            const totalBilled = invoices.reduce((sum: number, inv: any) => sum + inv.total, 0);
-            const totalPaid = invoices.reduce((sum: number, inv: any) => sum + inv.paidAmount, 0);
+            const totalBilled = invoices.reduce((sum, inv) => sum + inv.total, 0);
+            const totalPaid = invoices.reduce((sum, inv) => sum + inv.paidAmount, 0);
             const totalPending = totalBilled - totalPaid;
 
-            const allPayments = invoices.flatMap((inv: any) => inv.payments);
+            const allPayments = invoices.flatMap((inv) => inv.payments);
             const lastPayment = allPayments.length > 0
-                ? allPayments.sort((a: any, b: any) => new Date(b.paidAt).getTime() - new Date(a.paidAt).getTime())[0]
+                ? allPayments.sort((a, b) => new Date(b.paidAt).getTime() - new Date(a.paidAt).getTime())[0]
                 : null;
 
             setData({
@@ -42,7 +51,7 @@ export function AccountStatement() {
                 totalPaid,
                 totalPending,
                 invoiceCount: invoices.length,
-                lastPayment: lastPayment ? { amount: lastPayment.amount, date: lastPayment.paidAt } : null,
+                lastPayment: lastPayment ? { amount: lastPayment.amount, date: new Date(lastPayment.paidAt) } : null,
             });
         } catch (error) {
             console.error('Error loading account data:', error);

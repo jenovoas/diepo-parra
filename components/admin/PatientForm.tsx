@@ -347,7 +347,7 @@ export function PatientForm({ patient, readOnly = false }: PatientFormProps) {
                                         <p className="text-sm text-text-sec dark:text-gray-400">
                                             {new Date(apt.date).toLocaleDateString()} - {new Date(apt.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                         </p>
-                                        {apt.notes && <p className="text-sm italic text-gray-500 dark:text-gray-400 mt-1">"{apt.notes}"</p>}
+                                        {apt.notes && <p className="text-sm italic text-gray-500 dark:text-gray-400 mt-1">&quot;{apt.notes}&quot;</p>}
                                     </div>
                                     <span className={cn(
                                         "px-3 py-1 rounded-full text-xs font-bold",

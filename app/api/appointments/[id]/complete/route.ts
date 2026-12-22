@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { createInvoice } from '@/lib/services/invoice-service';
 import { createAuditLog, getIpAddress, getUserAgent } from '@/lib/utils/audit';
+import { getErrorMessage } from '@/lib/utils/errors';
 
 /**
  * Complete appointment and generate invoice
@@ -20,7 +21,7 @@ export async function POST(
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        const userRole = (session.user as any).role;
+        const userRole = session.user.role;
         if (userRole !== 'ADMIN' && userRole !== 'DOCTOR') {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }
@@ -101,10 +102,10 @@ export async function POST(
             invoice,
         });
 
-    } catch (error: any) {
+    } catch (error) {
         console.error('[Complete Appointment Error]', error);
         return NextResponse.json(
-            { error: error.message || 'Internal server error' },
+            { error: getErrorMessage(error) },
             { status: 500 }
         );
     }

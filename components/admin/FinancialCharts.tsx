@@ -57,6 +57,54 @@ const CATEGORY_COLORS = [
     '#6366f1',
 ];
 
+interface ChartTooltipEntry {
+    name?: string | number;
+    value?: number | string;
+    color?: string;
+    payload?: {
+        name?: string;
+        value?: number;
+        count?: number;
+    };
+}
+
+interface ChartTooltipProps {
+    active?: boolean;
+    payload?: ChartTooltipEntry[];
+    label?: string | number;
+}
+
+function CustomTooltip({ active, payload, label }: ChartTooltipProps) {
+    if (active && payload && payload.length) {
+        return (
+            <div className="bg-white dark:bg-gray-800 p-3 rounded-lg border border-gray-200 dark:border-gray-700 shadow-lg">
+                <p className="font-semibold mb-2">{label}</p>
+                {payload.map((entry, index) => (
+                    <p key={index} style={{ color: entry.color }} className="text-sm">
+                        {entry.name}: {formatCLP(Number(entry.value))}
+                    </p>
+                ))}
+            </div>
+        );
+    }
+    return null;
+}
+
+function CustomPieTooltip({ active, payload }: ChartTooltipProps) {
+    if (active && payload && payload.length) {
+        const data = payload[0].payload;
+        if (!data) return null;
+        return (
+            <div className="bg-white dark:bg-gray-800 p-3 rounded-lg border border-gray-200 dark:border-gray-700 shadow-lg">
+                <p className="font-semibold">{data.name}</p>
+                <p className="text-sm">{formatCLP(Number(data.value))}</p>
+                {data.count && <p className="text-xs text-gray-500">{data.count} facturas</p>}
+            </div>
+        );
+    }
+    return null;
+}
+
 export function FinancialCharts({ data }: { data: ChartData }) {
     // Format month labels
     const monthlyData = data.monthly.map(item => ({
@@ -66,37 +114,6 @@ export function FinancialCharts({ data }: { data: ChartData }) {
             year: '2-digit',
         }),
     }));
-
-    // Custom tooltip
-    const CustomTooltip = ({ active, payload, label }: any) => {
-        if (active && payload && payload.length) {
-            return (
-                <div className="bg-white dark:bg-gray-800 p-3 rounded-lg border border-gray-200 dark:border-gray-700 shadow-lg">
-                    <p className="font-semibold mb-2">{label}</p>
-                    {payload.map((entry: any, index: number) => (
-                        <p key={index} style={{ color: entry.color }} className="text-sm">
-                            {entry.name}: {formatCLP(entry.value)}
-                        </p>
-                    ))}
-                </div>
-            );
-        }
-        return null;
-    };
-
-    const CustomPieTooltip = ({ active, payload }: any) => {
-        if (active && payload && payload.length) {
-            const data = payload[0].payload;
-            return (
-                <div className="bg-white dark:bg-gray-800 p-3 rounded-lg border border-gray-200 dark:border-gray-700 shadow-lg">
-                    <p className="font-semibold">{data.name}</p>
-                    <p className="text-sm">{formatCLP(data.value)}</p>
-                    {data.count && <p className="text-xs text-gray-500">{data.count} facturas</p>}
-                </div>
-            );
-        }
-        return null;
-    };
 
     return (
         <div className="space-y-6">
@@ -228,7 +245,7 @@ export function FinancialCharts({ data }: { data: ChartData }) {
                                 width={120}
                             />
                             <Tooltip
-                                formatter={(value: any) => formatCLP(value)}
+                                formatter={(value) => formatCLP(Number(value))}
                                 contentStyle={{
                                     backgroundColor: 'white',
                                     border: '1px solid #e5e7eb',

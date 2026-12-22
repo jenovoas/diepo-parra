@@ -12,10 +12,16 @@ interface PageProps {
     params: { type: AnalyticsType };
 }
 
+interface AnalyticsData {
+    primaryMetric?: string | number;
+    percentChange?: string | number;
+    average?: string | number;
+}
+
 export default function AnalyticsDetailPage() {
     const params = useParams();
     const type = (params?.type as string) || "patients";
-    const [data, setData] = useState<any>(null);
+    const [data, setData] = useState<AnalyticsData | null>(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {

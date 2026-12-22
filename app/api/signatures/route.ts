@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { createSignature } from '@/lib/utils/signature';
 import { getIpAddress, getUserAgent } from '@/lib/utils/audit';
+import { getErrorMessage } from '@/lib/utils/errors';
 
 export async function POST(request: Request) {
     try {
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
         }
 
         // Verify user is a professional (ADMIN or DOCTOR)
-        const userRole = (session.user as any).role;
+        const userRole = session.user.role;
         if (userRole !== 'ADMIN' && userRole !== 'DOCTOR') {
             return NextResponse.json(
                 { error: 'Only medical professionals can sign documents' },
@@ -45,10 +46,10 @@ export async function POST(request: Request) {
             signatureId: signature.id,
             signedAt: signature.signedAt,
         });
-    } catch (error: any) {
+    } catch (error) {
         console.error('[Create Signature Error]', error);
         return NextResponse.json(
-            { error: error.message || 'Internal server error' },
+            { error: getErrorMessage(error) },
             { status: 500 }
         );
     }
@@ -88,10 +89,10 @@ export async function GET(request: Request) {
                 professional: signature.user,
             },
         });
-    } catch (error: any) {
+    } catch (error) {
         console.error('[Get Signature Error]', error);
         return NextResponse.json(
-            { error: error.message || 'Internal server error' },
+            { error: getErrorMessage(error) },
             { status: 500 }
         );
     }

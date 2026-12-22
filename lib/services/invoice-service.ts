@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { Prisma } from '@prisma/client';
 import { calculateInvoiceTotals } from '@/lib/utils/tax-calculator';
 
 /**
@@ -142,14 +143,15 @@ export async function listInvoices(filters?: {
     endDate?: Date;
     limit?: number;
 }) {
-    const where: any = {};
+    const where: Prisma.InvoiceWhereInput = {};
 
     if (filters?.patientId) where.patientId = filters.patientId;
     if (filters?.paymentStatus) where.paymentStatus = filters.paymentStatus;
     if (filters?.startDate || filters?.endDate) {
-        where.issuedAt = {};
-        if (filters.startDate) where.issuedAt.gte = filters.startDate;
-        if (filters.endDate) where.issuedAt.lte = filters.endDate;
+        const issuedAtFilter: Prisma.DateTimeFilter = {};
+        if (filters.startDate) issuedAtFilter.gte = filters.startDate;
+        if (filters.endDate) issuedAtFilter.lte = filters.endDate;
+        where.issuedAt = issuedAtFilter;
     }
 
     return await prisma.invoice.findMany({
@@ -299,12 +301,13 @@ export async function cancelInvoice(id: string, reason?: string) {
  * Get invoice statistics
  */
 export async function getInvoiceStats(startDate?: Date, endDate?: Date) {
-    const where: any = {};
+    const where: Prisma.InvoiceWhereInput = {};
 
     if (startDate || endDate) {
-        where.issuedAt = {};
-        if (startDate) where.issuedAt.gte = startDate;
-        if (endDate) where.issuedAt.lte = endDate;
+        const issuedAtFilter: Prisma.DateTimeFilter = {};
+        if (startDate) issuedAtFilter.gte = startDate;
+        if (endDate) issuedAtFilter.lte = endDate;
+        where.issuedAt = issuedAtFilter;
     }
 
     const [total, pending, paid, overdue] = await Promise.all([

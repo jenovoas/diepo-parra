@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { encrypt, decrypt } from '@/lib/utils/encryption';
+import type { HealthDeviceConnection } from '@prisma/client';
 
 /**
  * Fitbit Integration
@@ -9,6 +10,42 @@ import { encrypt, decrypt } from '@/lib/utils/encryption';
 const FITBIT_AUTH_URL = 'https://www.fitbit.com/oauth2/authorize';
 const FITBIT_TOKEN_URL = 'https://api.fitbit.com/oauth2/token';
 const FITBIT_API_URL = 'https://api.fitbit.com/1/user/-';
+
+interface FitbitTokens {
+    access_token: string;
+    refresh_token: string;
+    expires_in: number;
+}
+
+interface FitbitStepsResponse {
+    'activities-steps'?: Array<{
+        value?: string;
+        dateTime?: string;
+    }>;
+}
+
+interface FitbitHeartResponse {
+    'activities-heart'?: Array<{
+        value?: {
+            restingHeartRate?: number;
+        };
+        dateTime?: string;
+    }>;
+}
+
+interface FitbitSleepResponse {
+    sleep?: Array<{
+        duration?: number;
+        dateOfSleep?: string;
+    }>;
+}
+
+interface HealthMetricInput {
+    type: string;
+    value: number;
+    unit: string;
+    recordedAt: Date;
+}
 
 const SCOPES = [
     'activity',
@@ -67,13 +104,13 @@ export class FitbitClient {
             throw new Error('Failed to exchange code for tokens');
         }
 
-        return await response.json();
+        return (await response.json()) as FitbitTokens;
     }
 
     /**
      * Save connection to database
      */
-    async saveConnection(patientId: string, tokens: any) {
+    async saveConnection(patientId: string, tokens: FitbitTokens) {
         const encryptedAccessToken = encrypt(tokens.access_token);
         const encryptedRefreshToken = encrypt(tokens.refresh_token);
         const expiresAt = new Date(Date.now() + tokens.expires_in * 1000);
@@ -119,7 +156,7 @@ export class FitbitClient {
     /**
      * Refresh access token
      */
-    async refreshAccessToken(connection: any) {
+    async refreshAccessToken(connection: HealthDeviceConnection) {
         const refreshToken = decrypt(connection.refreshToken || '');
         const auth = Buffer.from(`${this.clientId}:${this.clientSecret}`).toString('base64');
 
@@ -139,7 +176,7 @@ export class FitbitClient {
             throw new Error('Failed to refresh token');
         }
 
-        const tokens = await response.json();
+        const tokens = (await response.json()) as FitbitTokens;
         const expiresAt = new Date(Date.now() + tokens.expires_in * 1000);
 
         await prisma.healthDeviceConnection.update({
@@ -292,47 +329,50 @@ export class FitbitClient {
     }
 
     // Parsers
-    private parseStepsData(data: any) {
-        const metrics: any[] = [];
-        data['activities-steps']?.forEach((day: any) => {
+    private parseStepsData(data: unknown) {
+        const parsed = data as FitbitStepsResponse;
+        const metrics: HealthMetricInput[] = [];
+        parsed['activities-steps']?.forEach((day) => {
             if (day.value && parseInt(day.value) > 0) {
                 metrics.push({
                     type: 'STEPS',
                     value: parseInt(day.value),
                     unit: 'pasos',
-                    recordedAt: new Date(day.dateTime),
+                    recordedAt: new Date(day.dateTime || ''),
                 });
             }
         });
         return metrics;
     }
 
-    private parseHeartRateData(data: any) {
-        const metrics: any[] = [];
-        data['activities-heart']?.forEach((day: any) => {
+    private parseHeartRateData(data: unknown) {
+        const parsed = data as FitbitHeartResponse;
+        const metrics: HealthMetricInput[] = [];
+        parsed['activities-heart']?.forEach((day) => {
             const restingHR = day.value?.restingHeartRate;
             if (restingHR) {
                 metrics.push({
                     type: 'HEART_RATE',
                     value: restingHR,
                     unit: 'bpm',
-                    recordedAt: new Date(day.dateTime),
+                    recordedAt: new Date(day.dateTime || ''),
                 });
             }
         });
         return metrics;
     }
 
-    private parseSleepData(data: any) {
-        const metrics: any[] = [];
-        data.sleep?.forEach((sleep: any) => {
-            const hours = sleep.duration / (1000 * 60 * 60);
+    private parseSleepData(data: unknown) {
+        const parsed = data as FitbitSleepResponse;
+        const metrics: HealthMetricInput[] = [];
+        parsed.sleep?.forEach((sleep) => {
+            const hours = (sleep.duration || 0) / (1000 * 60 * 60);
             if (hours > 0) {
                 metrics.push({
                     type: 'SLEEP',
                     value: parseFloat(hours.toFixed(2)),
                     unit: 'horas',
-                    recordedAt: new Date(sleep.dateOfSleep),
+                    recordedAt: new Date(sleep.dateOfSleep || ''),
                 });
             }
         });

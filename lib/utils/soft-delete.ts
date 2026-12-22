@@ -125,12 +125,11 @@ export async function hardDeletePatient(
         },
     });
 
-    // Cast to any to avoid TS errors with includes
-    const patientData = patient as any;
-
     if (!patient) {
         throw new Error('Patient not found');
     }
+
+    const patientData = patient;
 
     // Check if soft deleted
     if (!patientData.deletedAt) {
