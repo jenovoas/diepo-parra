@@ -8,6 +8,14 @@ import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
 import { compare } from "bcryptjs";
 
+export function getAuthSecret(): string {
+    const secret = process.env.NEXTAUTH_SECRET;
+    if (!secret || secret.trim().length === 0) {
+        throw new Error("NEXTAUTH_SECRET environment variable is required");
+    }
+    return secret;
+}
+
 const authConfig: NextAuthOptions & { trustHost: boolean } = {
     adapter: PrismaAdapter(prisma),
     session: {
@@ -16,8 +24,8 @@ const authConfig: NextAuthOptions & { trustHost: boolean } = {
     pages: {
         signIn: "/login",
     },
-    secret: "demo-secret-123",
-    debug: true, // Enable debug logs
+    secret: getAuthSecret(),
+    debug: process.env.NODE_ENV === "development",
     trustHost: true, // TRUST VERCEL HOST
     providers: [
         CredentialsProvider({
@@ -27,14 +35,40 @@ const authConfig: NextAuthOptions & { trustHost: boolean } = {
                 password: { label: "Password", type: "password" },
             },
             async authorize(credentials) {
-                console.log('EXTREME EMERGENCY BYPASS: Returning mock user');
-                // Return hardcoded user matching the seed ID to safely bypass DB connection issues during Login
-                return {
-                    id: 'cmivuv6fo0000ybdww6roprpm', // ID obtained from local seed
-                    email: 'admin@diepoparra.cl',
-                    name: 'Admin Diego Parra',
-                    role: 'ADMIN',
-                };
+                const email =
+                    typeof credentials?.email === "string" ? credentials.email.trim() : "";
+                const password =
+                    typeof credentials?.password === "string" ? credentials.password : "";
+
+                if (!email || !password) {
+                    return null;
+                }
+
+                try {
+                    const user = await prisma.user.findUnique({
+                        where: { email },
+                    });
+
+                    if (!user || !user.passwordHash) {
+                        return null;
+                    }
+
+                    const isPasswordValid = await compare(password, user.passwordHash);
+                    if (!isPasswordValid) {
+                        return null;
+                    }
+
+                    return {
+                        id: user.id,
+                        email: user.email,
+                        name: user.name,
+                        image: user.image,
+                        role: user.role,
+                    };
+                } catch {
+                    // Fail closed on database or hashing errors without logging credentials.
+                    return null;
+                }
             },
         }),
         GoogleProvider({
@@ -56,8 +90,7 @@ const authConfig: NextAuthOptions & { trustHost: boolean } = {
         }),
     ],
     callbacks: {
-        async signIn({ user, account, profile, email, credentials }) {
-            console.log('SignIn Attempt:', { email: user.email, role: user.role });
+        async signIn() {
             return true;
         },
         async session({ session, token }) {

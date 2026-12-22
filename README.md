@@ -63,8 +63,10 @@ Crear archivo `.env.local`:
 ```env
 DATABASE_URL="postgresql://usuario:contraseña@localhost:5432/diepo_parra"
 NEXT_PUBLIC_API_URL="http://localhost:3000/api"
-JWT_SECRET="tu-secreto-seguro-aqui"
+NEXTAUTH_SECRET="genera-un-secreto-aleatorio-largo"
 ```
+
+`NEXTAUTH_SECRET` es obligatorio: la aplicación falla cerrada al iniciar si no está definido. Genera uno con `openssl rand -base64 32` y nunca lo subas al repositorio.
 
 ---
 
